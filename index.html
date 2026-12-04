@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תיק ההשקעות שלי</title>
+<meta name="description" content="מעקב אחרי תיק ההשקעות: עסקאות, אחזקות, רווח והפסד ופיזור.">
+<meta name="theme-color" content="#0F5C47" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201B" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="התיק שלי">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="wrap">
+      <div class="bar">
+        <div>
+          <h1>תיק ההשקעות שלי</h1>
+          <div class="status" id="status" aria-live="polite">טוען…</div>
+        </div>
+        <div class="ctrls">
+          <div class="seg" role="group" aria-label="מטבע תצוגה">
+            <button type="button" id="base-ILS" aria-pressed="true">₪</button>
+            <button type="button" id="base-USD" aria-pressed="false">$</button>
+          </div>
+          <button class="icon-btn" type="button" id="refresh" aria-label="רענון מחירים" title="רענון מחירים">↻</button>
+          <button class="icon-btn" type="button" id="open-settings" aria-label="הגדרות" title="הגדרות">⚙</button>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="ניווט">
+        <a href="#overview" data-tab="overview">סקירה</a>
+        <a href="#holdings" data-tab="holdings">אחזקות</a>
+        <a href="#transactions" data-tab="transactions">עסקאות</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main"></main>
+
+  <button class="fab" type="button" id="fab">+ עסקה חדשה</button>
+
+  <dialog id="dlg">
+    <form class="form" id="txform" novalidate>
+      <h2 id="dlg-title">עסקה חדשה</h2>
+      <div class="grid2">
+        <label class="field"><span>סוג</span>
+          <select id="f-type"><option value="buy">קנייה</option><option value="sell">מכירה</option><option value="div">דיבידנד</option></select>
+        </label>
+        <label class="field"><span>תאריך</span><input id="f-date" type="date" required></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>סימול</span><input id="f-symbol" list="symbols" autocomplete="off" autocapitalize="characters" placeholder="VOO, AAPL, 1159250" required></label>
+        <label class="field"><span>מטבע</span>
+          <select id="f-cur"><option value="USD">דולר ($)</option><option value="ILS">שקל (₪)</option></select>
+        </label>
+      </div>
+      <datalist id="symbols"></datalist>
+      <label class="field"><span>שם (לא חובה)</span><input id="f-name" placeholder="למשל Vanguard S&amp;P 500"></label>
+      <div class="grid2">
+        <label class="field" id="qty-field"><span>כמות יחידות</span><input id="f-qty" class="num" type="number" step="any" min="0" inputmode="decimal"></label>
+        <label class="field"><span id="price-label">מחיר ליחידה</span><input id="f-price" class="num" type="number" step="any" min="0" inputmode="decimal"></label>
+      </div>
+      <label class="field"><span>עמלה / מס</span><input id="f-fee" class="num" type="number" step="any" min="0" value="0" inputmode="decimal"></label>
+      <div class="formerr" id="formerr" role="alert"></div>
+      <div class="factions">
+        <button class="btn primary" type="submit">שמירה</button>
+        <button class="btn" type="button" id="f-cancel">ביטול</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings">
+    <form class="form" id="setform" novalidate>
+      <h2>הגדרות</h2>
+      <section class="setsec">
+        <h3>מחירים אוטומטיים</h3>
+        <p class="note">מחירי ניירות שנסחרים בדולר מתעדכנים מ-Finnhub. צריך מפתח חינמי: נרשמים ב-<a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a> ומעתיקים את ה-API key לכאן. ניירות בשקל מתעדכנים ידנית.</p>
+        <label class="field"><span>מפתח Finnhub</span><input id="s-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"></label>
+      </section>
+      <section class="setsec">
+        <h3>שער הדולר</h3>
+        <label class="check"><input id="s-fxauto" type="checkbox"> עדכון אוטומטי (בנק אירופה המרכזי, פעם ביום)</label>
+        <label class="field"><span>USD/ILS</span><input id="s-fx" class="num" type="number" step="0.0001" min="0.1" inputmode="decimal"></label>
+      </section>
+      <section class="setsec">
+        <h3>גיבוי</h3>
+        <p class="note">הנתונים נשמרים רק במכשיר הזה. כדאי לשמור גיבוי מדי פעם, למשל ב-iCloud Drive, ולשחזר ממנו במכשיר אחר.</p>
+        <div class="tools">
+          <button class="btn sm" type="button" id="s-export">שמירת גיבוי</button>
+          <label class="btn sm filebtn">שחזור מגיבוי<input type="file" accept=".json,application/json" id="s-import" hidden></label>
+          <button class="btn sm danger" type="button" id="s-wipe">מחיקת כל הנתונים</button>
+        </div>
+      </section>
+      <div class="formerr" id="seterr" role="alert"></div>
+      <div class="factions">
+        <button class="btn primary" type="submit">שמירה</button>
+        <button class="btn" type="button" id="s-cancel">סגירה</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
